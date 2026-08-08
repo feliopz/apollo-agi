@@ -1,22 +1,129 @@
-# WhatsApp Bridge
+<div align="center">
 
-A self-hosted bridge between **WhatsApp** and **[OpenCode](https://opencode.ai)** — turning any phone number into a personal AI assistant with full access to your Obsidian vault.
+# 📱 Apollo AGI
 
-Built with [Uazapi](https://uazapi.dev) for WhatsApp and the [MCP protocol](https://modelcontextprotocol.io) for tool extensibility.
+### Turn any WhatsApp number into your personal AI agent.
+
+**Text it. Send it a voice note. Forward it a PDF.
+It reads your notes, runs your tools, and answers like a person — in WhatsApp balloons.**
+
+![Node.js](https://img.shields.io/badge/Node.js_20+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-Model_Context_Protocol-8A2BE2?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+
+**Self-hosted · Your data stays yours**
+
+</div>
 
 ---
 
-## Features
+## 🤔 Why
 
-- **WhatsApp ↔ OpenCode** — receives messages (text, audio, images, PDFs, polls), routes them to OpenCode, sends replies back as WhatsApp balloons
-- **Audio transcription** — voice messages are transcribed via Groq Whisper before being sent to the agent
-- **Obsidian Vault** — read vault status, sync with GitHub (optional), manage Obsidian Canvas mind maps
-- **Dynamic MCP tools** — all tools are defined in `tools/registry.json`; add or remove without touching code
-- **Dynamic models** — agent modes and model catalog live in `data/models.json`; no rebuild needed
-- **Permission system** — destructive actions require WhatsApp button approval before execution
-- **Real-time narration** — `<notify_user>` blocks stream to WhatsApp as the agent works
-- **Message debouncing** — burst messages are aggregated before being sent to the agent
-- **Commands** — `/model`, `/session`, `/clear`, `/stop`, `/stats`, `/status`, `/help`, and more
+Every AI assistant lives behind an app you have to *remember to open*.
+
+But there is one app you already have open all day — the one where you talk to
+your family, your clients and your team.
+
+Apollo AGI puts the agent **there**. No new app, no new habit. You already know
+how to use it: you type.
+
+```
+You  ▸  remind me to call the client tomorrow at 9
+        and check what my notes say about the proposal
+
+Apollo ▸ 📌 Reminder set for tomorrow, 09:00.
+         Reading your vault…
+         Your notes mention a R$4k scope with 30-day delivery.
+         Want me to draft the follow-up message?
+```
+
+---
+
+## ✨ What it does
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 💬 Speaks WhatsApp natively
+
+Text, **voice notes** (auto-transcribed), images, PDFs and polls.
+Replies are split into natural balloons instead of one wall of text.
+
+</td>
+<td width="50%" valign="top">
+
+### 🧠 Knows your notes
+
+Reads and syncs an **Obsidian vault** — status, git pull/push, diffs, and even
+Canvas mind maps.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🔧 Extensible by config, not by code
+
+Every tool lives in `tools/registry.json`. The MCP server and the system prompt
+both read from it. **Add a tool without touching the core.**
+
+</td>
+<td valign="top">
+
+### 🛡️ Asks before it breaks things
+
+Destructive actions stop and wait for a **button tap on WhatsApp** before
+running. The agent narrates what it is doing in real time.
+
+</td>
+</tr>
+</table>
+
+Plus: burst **debouncing** (send five messages in a row, get one coherent answer),
+per-contact **queueing**, hot-swappable **models and modes**, token/cost **stats**,
+and a full command set — `/model`, `/session`, `/stats`, `/wait`, `/an`, and more.
+
+---
+
+## 🏗️ How it works
+
+```
+WhatsApp ──▶ Uazapi ──(webhook)──▶ Bridge ──▶ OpenCode agent ──▶ your vault
+   ▲                                  │
+   └────── balloons + buttons ◀───────┘
+                    │
+              MCP server (stdio)
+                    │
+        tools/registry.json ──▶ /tools/*
+```
+
+The bridge is a small Express server doing four jobs: **parse** the webhook,
+**aggregate** message bursts, **serialize** work per contact, and **stream** the
+agent's progress back as it happens.
+
+Built with [Uazapi](https://uazapi.dev) for WhatsApp, [OpenCode](https://opencode.ai)
+as the agent runtime and the [MCP protocol](https://modelcontextprotocol.io)
+for tools.
+
+---
+
+## 🚀 Quick Start
+
+```bash
+git clone https://github.com/feliopz/apollo-agi.git
+cd apollo-agi
+
+npm install
+cp .env.example .env      # fill in your values — see Configuration below
+
+npm start
+```
+
+The bridge will listen on `http://0.0.0.0:8787`, register the webhook with Uazapi
+(if `WEBHOOK_PUBLIC_URL` is set) and ping the owner on WhatsApp that it is online.
 
 ---
 
@@ -27,36 +134,6 @@ Built with [Uazapi](https://uazapi.dev) for WhatsApp and the [MCP protocol](http
 - [Uazapi](https://uazapi.dev) instance with a WhatsApp number connected
 - (Optional) [Groq](https://console.groq.com) API key for audio transcription
 - (Optional) GitHub token for Obsidian vault git sync
-
----
-
-## Quick Start
-
-```bash
-# 1. Clone
-git clone https://github.com/feliopz/apollo-agi.git
-cd apollo-agi
-
-# 2. Install dependencies
-npm install
-
-# 3. Configure
-cp .env.example .env
-# Edit .env with your values (see Configuration section below)
-
-# 4. Configure your models (optional — defaults work out of the box)
-# Edit data/models.json to add/remove models and modes
-
-# 5. Start
-npm start
-```
-
-The bridge will:
-- Start listening on `http://0.0.0.0:8787`
-- Automatically register the webhook with Uazapi (if `WEBHOOK_PUBLIC_URL` is set)
-- Notify the owner on WhatsApp that it's online
-
----
 
 ## Configuration
 
@@ -166,30 +243,6 @@ Add the route in `src/server.js` + the env vars for SearXNG. Done.
 | `/cancel` | Discard accumulated messages |
 | `/an <question>` | Anonymous query (no history saved) |
 | `/help` | Show all commands |
-
----
-
-## Architecture
-
-```
-WhatsApp
-  └── Uazapi → POST /webhook
-        └── webhook.js          # parse, filter, classify
-              └── debounce.js   # aggregate bursts
-                    └── queue.js # serialize per-contact
-                          └── opencode.js # send to OpenCode
-                                └── permissions.js # button approval
-                                └── stream.js      # real-time notify
-                          └── reply.js    # split into balloons
-                          └── uazapi.js   # send via Uazapi
-
-OpenCode
-  └── spawns mcp-server.js (stdio MCP)
-        └── reads tools/registry.json → registers all tools dynamically
-              └── each tool → POST /tools/* → server.js → Uazapi / vault / canvas
-```
-
----
 
 ## Vault Git Sync
 
