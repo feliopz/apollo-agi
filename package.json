@@ -1,0 +1,28 @@
+{
+  "name": "apollo-agi",
+  "version": "1.0.0",
+  "description": "Bridge entre WhatsApp (Uazapi) e um agente OpenCode com acesso a um vault Obsidian. Recebe webhooks, encaminha para o agente e devolve a resposta em balões de WhatsApp. Expõe um servidor MCP com tools da Uazapi para o agente.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test:send": "node scripts/send-test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "croner": "^9.1.0",
+    "diff": "^5.2.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pdfkit": "^0.15.2",
+    "pg": "^8.21.0",
+    "ssh2": "^1.17.0",
+    "undici": "^6.21.0",
+    "zod": "^3.25.76"
+  },
+  "license": "MIT"
+}

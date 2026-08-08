@@ -1,0 +1,5 @@
+{
+  "$comment": "Task -> required skill mapping. Before producing an artifact of the indicated type, the agent MUST read the corresponding SKILL.md. 'skillsRoot' is resolved from SKILLS_ROOT env var, or falls back to {VAULT_PATH}/.opencode/skills. 'match' are triggers (regex, case-insensitive) applied to user intent. 'skill' is the skill name (folder). The section is injected into the system prompt by prompt.js.",
+  "skillsRoot": "{SKILLS_ROOT}",
+  "mappings": []
+}

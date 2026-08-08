@@ -1,0 +1,272 @@
+{
+  "$comment": "Source of truth for bridge tools. Used by: mcp-server.js (registers MCP tools), server.js (/tools/* routes), and prompt.js (tools section of system prompt). Each tool: name, group, summary (1 line for prompt), description (detailed for MCP), endpoint, method, input (JSON-schema-like), media (resolves 'file' field), ownerKey (injects owner contact_key).",
+  "groups": {
+    "whatsapp": "WhatsApp messages and media",
+    "vault": "Obsidian Vault (Git sync)",
+    "canvas": "Obsidian Canvas / mind maps",
+    "models": "Agent modes and models",
+    "docs": "PDFs and documents"
+  },
+  "tools": [
+    {
+      "name": "send_text",
+      "group": "whatsapp",
+      "summary": "Send a text message balloon (prefer <notify_user> in stream; use this tool only for special cases).",
+      "description": "Sends ONE text balloon on WhatsApp to the owner. PREFER writing <notify_user>...</notify_user> in your response to narrate in real time — the Bridge sends it automatically. Use this tool only for special cases. Never repeat the same message or keep re-sending while waiting for the user — this is treated as a loop and blocked.",
+      "endpoint": "/tools/send-text",
+      "method": "POST",
+      "antiFlood": true,
+      "input": {
+        "text": { "type": "string", "required": true, "describe": "Balloon text (no <br>; single balloon)" },
+        "replyId": { "type": "string", "describe": "ID of a message to reply/quote" }
+      }
+    },
+    {
+      "name": "send_image",
+      "group": "whatsapp",
+      "summary": "Send an image (URL, local path or base64) with optional caption.",
+      "description": "Sends an image to the owner, with optional caption. `file` can be: public URL, LOCAL file path (e.g. /path/to/vault/image.png), or base64.",
+      "endpoint": "/tools/send-image",
+      "method": "POST",
+      "media": { "field": "file", "fallbackMime": "image/jpeg" },
+      "input": {
+        "file": { "type": "string", "required": true, "describe": "Public URL, local file path, or base64" },
+        "caption": { "type": "string", "describe": "Image caption" }
+      }
+    },
+    {
+      "name": "send_document",
+      "group": "whatsapp",
+      "summary": "Send a file/document (URL, local path or base64).",
+      "description": "Sends a file/document to the owner. `file` can be: public URL, LOCAL file path, or base64.",
+      "endpoint": "/tools/send-document",
+      "method": "POST",
+      "media": { "field": "file" },
+      "input": {
+        "file": { "type": "string", "required": true, "describe": "Public URL, local file path, or base64" },
+        "fileName": { "type": "string", "describe": "File name" },
+        "caption": { "type": "string" },
+        "mimetype": { "type": "string" }
+      }
+    },
+    {
+      "name": "send_audio",
+      "group": "whatsapp",
+      "summary": "Send audio as a voice message.",
+      "description": "Sends audio to the owner, played as a voice message. `file` can be: public URL, LOCAL file path, or base64.",
+      "endpoint": "/tools/send-audio",
+      "method": "POST",
+      "media": { "field": "file", "fallbackMime": "audio/ogg" },
+      "input": {
+        "file": { "type": "string", "required": true, "describe": "Public URL, local file path, or base64" }
+      }
+    },
+    {
+      "name": "send_location",
+      "group": "whatsapp",
+      "summary": "Send a location (lat/lng).",
+      "description": "Sends a location (lat/lng) to the owner.",
+      "endpoint": "/tools/send-location",
+      "method": "POST",
+      "input": {
+        "latitude": { "type": "number", "required": true },
+        "longitude": { "type": "number", "required": true },
+        "name": { "type": "string" },
+        "address": { "type": "string" }
+      }
+    },
+    {
+      "name": "send_menu",
+      "group": "whatsapp",
+      "summary": "Send interactive buttons/list.",
+      "description": "Sends buttons or an interactive list to the owner. type: \"button\" or \"list\". choices: array in \"Text|id\" format (or \"Text|url\").",
+      "endpoint": "/tools/send-menu",
+      "method": "POST",
+      "input": {
+        "text": { "type": "string", "required": true },
+        "type": { "type": "enum", "values": ["button", "list"] },
+        "choices": { "type": "string[]", "required": true, "describe": "E.g.: [\"Yes|yes\",\"No|no\"]" },
+        "footer": { "type": "string" },
+        "listButton": { "type": "string" }
+      }
+    },
+    {
+      "name": "send_poll",
+      "group": "whatsapp",
+      "summary": "Create a poll.",
+      "description": "Creates a poll for the owner to answer.",
+      "endpoint": "/tools/send-poll",
+      "method": "POST",
+      "input": {
+        "question": { "type": "string", "required": true },
+        "options": { "type": "string[]", "required": true, "min": 2 },
+        "multi": { "type": "boolean", "describe": "Allow multiple answers" },
+        "maxSelections": { "type": "number" }
+      }
+    },
+    {
+      "name": "react",
+      "group": "whatsapp",
+      "summary": "React to a message with an emoji.",
+      "description": "Reacts with an emoji to a message. The messageId comes at the end of owner messages as [id:...] — copy that value.",
+      "endpoint": "/tools/react",
+      "method": "POST",
+      "input": {
+        "messageId": { "type": "string", "required": true },
+        "emoji": { "type": "string", "required": true }
+      }
+    },
+    {
+      "name": "read_chat",
+      "group": "whatsapp",
+      "summary": "Read the latest messages from the conversation.",
+      "description": "Reads the latest messages from the conversation with the owner.",
+      "endpoint": "/tools/read-chat",
+      "method": "POST",
+      "input": {
+        "limit": { "type": "number", "describe": "How many messages (default 20)" }
+      }
+    },
+    {
+      "name": "vault_status",
+      "group": "vault",
+      "summary": "Check vault state (last commit, dirty files, git ahead/behind).",
+      "description": "Shows the current Obsidian vault state: last commit, modified files, ahead/behind GitHub, last sync. Use before reading vault files when the owner asks about notes.",
+      "endpoint": "/tools/vault-status",
+      "method": "GET",
+      "input": {}
+    },
+    {
+      "name": "vault_pull",
+      "group": "vault",
+      "summary": "Sync vault with GitHub (requires VAULT_GIT_ENABLED=true).",
+      "description": "Forces a full vault sync: local commit → pull → push. Use when vault_status shows behind > 0. Requires VAULT_GIT_ENABLED=true and GITHUB_TOKEN configured.",
+      "endpoint": "/tools/vault-pull",
+      "method": "POST",
+      "input": {}
+    },
+    {
+      "name": "vault_diff",
+      "group": "vault",
+      "summary": "Show differences between local vault and GitHub.",
+      "description": "Lists files that differ between the local vault and GitHub (remoteDiff and localDirty). Requires VAULT_GIT_ENABLED=true.",
+      "endpoint": "/tools/vault-diff",
+      "method": "GET",
+      "input": {}
+    },
+    {
+      "name": "canvas_list",
+      "group": "canvas",
+      "summary": "List canvas files (.canvas) in the vault.",
+      "description": "Returns all .canvas files in the Obsidian vault.",
+      "endpoint": "/tools/canvas-list",
+      "method": "GET",
+      "input": {}
+    },
+    {
+      "name": "canvas_read",
+      "group": "canvas",
+      "summary": "Read a canvas (nodes and edges).",
+      "description": "Reads a .canvas file from the vault and returns its nodes and edges.",
+      "endpoint": "/tools/canvas-read",
+      "method": "POST",
+      "input": {
+        "path": { "type": "string", "required": true, "describe": "Relative path of the .canvas. E.g: 'maps/ideas.canvas'" }
+      }
+    },
+    {
+      "name": "canvas_create",
+      "group": "canvas",
+      "summary": "Create a new empty canvas.",
+      "description": "Creates a new empty .canvas file in the vault. Optionally adds a central node. Use canvas_add_node/edge or canvas_mindmap afterwards.",
+      "endpoint": "/tools/canvas-create",
+      "method": "POST",
+      "crud": "create",
+      "input": {
+        "path": { "type": "string", "required": true, "describe": "Relative path. E.g: 'maps/concepts.canvas'" },
+        "title": { "type": "string", "describe": "Central node title (optional)" }
+      }
+    },
+    {
+      "name": "canvas_add_node",
+      "group": "canvas",
+      "summary": "Add a node to a canvas.",
+      "description": "Adds a node (text, file, link or group) to an existing canvas. Auto-positioned if x/y are omitted.",
+      "endpoint": "/tools/canvas-add-node",
+      "method": "POST",
+      "input": {
+        "path": { "type": "string", "required": true },
+        "type": { "type": "enum", "values": ["text", "file", "link", "group"] },
+        "content": { "type": "string", "required": true },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "color": { "type": "string" }
+      }
+    },
+    {
+      "name": "canvas_add_edge",
+      "group": "canvas",
+      "summary": "Connect two nodes in a canvas.",
+      "description": "Adds an edge (arrow) between two nodes. Use the IDs from canvas_add_node or canvas_read.",
+      "endpoint": "/tools/canvas-add-edge",
+      "method": "POST",
+      "input": {
+        "path": { "type": "string", "required": true },
+        "fromNode": { "type": "string", "required": true },
+        "toNode": { "type": "string", "required": true },
+        "label": { "type": "string" }
+      }
+    },
+    {
+      "name": "canvas_mindmap",
+      "group": "canvas",
+      "summary": "Create a complete mind map at once (PREFER this).",
+      "description": "Creates a complete mind map in a .canvas at once: central node, branches and leaves in radial layout. Prefer over node-by-node.",
+      "endpoint": "/tools/canvas-mindmap",
+      "method": "POST",
+      "crud": "create",
+      "input": {
+        "path": { "type": "string", "required": true, "describe": "Path of the .canvas. E.g: 'maps/ideas.canvas'" },
+        "title": { "type": "string", "required": true, "describe": "Central title" },
+        "branches": { "type": "json", "required": true, "describe": "Array of {label, children?[]} (max 8 branches)" }
+      }
+    },
+    {
+      "name": "switch_agent_mode",
+      "group": "models",
+      "summary": "Switch agent mode (chat/researcher/developer or custom).",
+      "description": "Switches the agent's operating mode, loading the optimized model + OpenCode agent. Available modes are defined in data/models.json. Use 'auto' to infer from task description.",
+      "endpoint": "/tools/set-model-mode",
+      "method": "POST",
+      "input": {
+        "mode": { "type": "string", "required": true, "describe": "Mode ID or 'auto'" },
+        "task": { "type": "string", "describe": "(auto) Task description to infer mode" },
+        "reason": { "type": "string", "describe": "Short reason for the switch (log)" }
+      }
+    },
+    {
+      "name": "get_agent_mode",
+      "group": "models",
+      "summary": "Check the current mode/model.",
+      "description": "Returns the active mode, model and agent in use, and available modes.",
+      "endpoint": "/tools/model-mode",
+      "method": "GET",
+      "input": {}
+    },
+    {
+      "name": "read_pdf",
+      "group": "docs",
+      "summary": "Extract text from a PDF (message_id, file or url).",
+      "description": "Extracts text from a PDF. Use message_id to re-read a PDF sent by the owner (id [id:...]); or file (local path) / url (public link).",
+      "endpoint": "/tools/read-document",
+      "method": "POST",
+      "input": {
+        "message_id": { "type": "string", "describe": "WhatsApp message ID containing the PDF" },
+        "file": { "type": "string", "describe": "Absolute path of the PDF on the server" },
+        "url": { "type": "string", "describe": "Public URL of the PDF" }
+      }
+    }
+  ]
+}

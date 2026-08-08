@@ -1,0 +1,44 @@
+{
+  "$comment": "Agent modes and model catalog. Edit this file to add/remove models without touching code. 'defaultMode' sets the startup mode. Each mode maps to an OpenCode agent + model. Models listed under 'catalog' appear in the /model command.",
+  "defaultMode": "chat",
+  "modes": {
+    "chat": {
+      "id": "chat",
+      "label": "Chat",
+      "description": "General conversations, quick tasks, short answers",
+      "agent": "build",
+      "modelId": "openrouter/google/gemini-2.5-flash"
+    },
+    "developer": {
+      "id": "developer",
+      "label": "Developer",
+      "description": "Code, debug, architecture, security",
+      "agent": "developer",
+      "modelId": "openrouter/anthropic/claude-sonnet-4-5"
+    }
+  },
+  "modeAliases": {
+    "dev": "developer",
+    "code": "developer"
+  },
+  "catalog": [
+    {
+      "id": "openrouter/google/gemini-2.5-flash",
+      "name": "Gemini 2.5 Flash",
+      "price": "OR · free tier",
+      "default": true,
+      "mode": "chat"
+    },
+    {
+      "id": "openrouter/anthropic/claude-sonnet-4-5",
+      "name": "Claude Sonnet 4.5",
+      "price": "OR · paid",
+      "mode": "developer"
+    },
+    {
+      "id": "openrouter/deepseek/deepseek-chat-v3-0324:free",
+      "name": "DeepSeek Chat V3",
+      "price": "OR · free"
+    }
+  ]
+}
